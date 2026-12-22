@@ -141,6 +141,8 @@ class Log
         }
 
         if ($body instanceof ResponseInterface) {
+            $status = $body->getStatusCode();
+
             $contentType = strtolower(Str::before($body->getHeaderLine('content-type'), ';'));
             $body        = (string)$body->getBody();
             $body        = str_contains($contentType, 'image') ? str_replace("\r\n", ' %n% ', substr($body, 0, 256)) : $body;
@@ -169,7 +171,7 @@ class Log
             'route'    => $request->getAttribute(Dispatched::class)->handler->callback ?? [],
             'request'  => [
                 'query'  => $request->getQueryParams(),
-                'post'   => $request->getParsedBody(),
+                'post'   => $request->getParsedBody() ?: (string)$request->getBody(),
                 'header' => array_map(function ($v) {
                     return implode(", ", $v);
                 }, $request->getHeaders()),
